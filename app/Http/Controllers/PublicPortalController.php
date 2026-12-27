@@ -39,7 +39,7 @@ class PublicPortalController extends Controller
             ->values()
             ->all();
 
-        $storageHero = public_path('storage/images/hero-spd.jpg');
+        $storageHero = storage_path('app/public/images/hero-spd.jpg');
         $publicHero = public_path('images/hero-spd.jpg');
         $heroImage = is_file($storageHero)
             ? asset('storage/images/hero-spd.jpg')

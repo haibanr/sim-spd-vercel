@@ -1,0 +1,45 @@
+kind: wasmer.io/App.v0
+owner: your-wasmer-namespace
+name: sim-spd
+package: .
+
+env:
+  APP_ENV: production
+  APP_DEBUG: "false"
+  TRUSTED_PROXIES: "*"
+  DB_CONNECTION: mysql
+  SESSION_DRIVER: database
+  SESSION_SECURE_COOKIE: "true"
+  CACHE_STORE: database
+  QUEUE_CONNECTION: database
+  LOG_CHANNEL: stderr
+  LOG_LEVEL: warning
+  FILESYSTEM_DISK: public
+
+capabilities:
+  database:
+    engine: mysql
+
+volumes:
+  - name: spd-registrations
+    mount: /app/storage/app/public/registrations
+  - name: spd-compiled-views
+    mount: /app/storage/framework/views
+
+locality:
+  regions:
+    - fr-roub1
+
+scaling:
+  mode: single_concurrency
+
+health_checks:
+  - http:
+      method: get
+      path: /up
+      interval: 30s
+      timeout: 10s
+      unhealthy_threshold: 2
+      healthy_threshold: 1
+      expected_status_codes:
+        - 200
