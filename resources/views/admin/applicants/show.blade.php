@@ -10,9 +10,6 @@
             <h1 class="mt-2 text-3xl font-semibold tracking-tight text-slate-950">{{ $registration->full_name ?? $registration->name }}</h1>
             <p class="meta-label mt-2 text-[10px] text-slate-600">{{ $registration->nim_or_id ?? $registration->student_id }}</p>
         </div>
-        @if ($registration->cv_path || $registration->portfolio_path)
-            <a href="{{ route('admin.applicants.cv', $registration) }}" class="meta-label border border-blue-800 px-4 py-3 text-[10px] font-semibold text-blue-900 hover:bg-blue-50">Unduh CV / portofolio</a>
-        @endif
     </div>
 
     <div class="mt-8 grid gap-8 lg:grid-cols-[1fr_0.85fr]">
@@ -38,16 +35,6 @@
                 <div class="p-4 sm:col-span-2">
                     <dt class="meta-label text-[9px] text-slate-600">Motivasi pendaftaran</dt>
                     <dd class="mt-2 whitespace-pre-line text-sm leading-6 text-slate-700">{{ $registration->motivation ?? $registration->notes }}</dd>
-                </div>
-                <div class="border-t border-slate-200 p-4 sm:col-span-2">
-                    <dt class="meta-label text-[9px] text-slate-600">CV / portofolio</dt>
-                    <dd class="mt-2 text-sm text-slate-950">
-                        @if ($registration->cv_path || $registration->portfolio_path)
-                            <a href="{{ route('admin.applicants.cv', $registration) }}" class="font-semibold text-blue-800 underline underline-offset-4 hover:text-blue-950">Unduh file terlampir</a>
-                        @else
-                            Tidak ada file yang dilampirkan.
-                        @endif
-                    </dd>
                 </div>
             </dl>
             <div class="mt-4 border border-slate-300 bg-white p-4">

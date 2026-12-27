@@ -15,7 +15,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
-use Throwable;
 
 class PublicPortalController extends Controller
 {
@@ -39,7 +38,7 @@ class PublicPortalController extends Controller
             ->values()
             ->all();
 
-        $storageHero = public_path('storage/images/hero-spd.jpg');
+        $storageHero = storage_path('app/public/images/hero-spd.jpg');
         $publicHero = public_path('images/hero-spd.jpg');
         $heroImage = is_file($storageHero)
             ? asset('storage/images/hero-spd.jpg')
@@ -133,52 +132,32 @@ class PublicPortalController extends Controller
             throw new RuntimeException('Divisi pendaftaran belum tersedia. Jalankan seeder SPD terlebih dahulu.');
         }
 
-        $portfolioPath = null;
+        $user = DB::transaction(function () use ($validated, $divisionFirstId, $divisionSecondId): User {
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+                'role' => 'applicant',
+            ]);
 
-        if ($request->hasFile('portfolio')) {
-            $portfolioPath = $request->file('portfolio')->store('registrations', 'public');
+            Registration::create([
+                'user_id' => $user->id,
+                'name' => $validated['name'],
+                'student_id' => $validated['student_id'],
+                'full_name' => $validated['name'],
+                'nim_or_id' => $validated['student_id'],
+                'email' => $validated['email'],
+                'division_first' => $validated['division_first'],
+                'division_second' => $validated['division_second'],
+                'division_first_id' => $divisionFirstId,
+                'division_second_id' => $divisionSecondId,
+                'motivation' => $validated['motivation'],
+                'notes' => $validated['motivation'],
+                'status' => 'pending',
+            ]);
 
-            if ($portfolioPath === false) {
-                throw new RuntimeException('Berkas pendaftaran gagal disimpan.');
-            }
-        }
-
-        try {
-            $user = DB::transaction(function () use ($validated, $portfolioPath, $divisionFirstId, $divisionSecondId): User {
-                $user = User::create([
-                    'name' => $validated['name'],
-                    'email' => $validated['email'],
-                    'password' => Hash::make($validated['password']),
-                    'role' => 'applicant',
-                ]);
-
-                Registration::create([
-                    'user_id' => $user->id,
-                    'name' => $validated['name'],
-                    'student_id' => $validated['student_id'],
-                    'full_name' => $validated['name'],
-                    'nim_or_id' => $validated['student_id'],
-                    'email' => $validated['email'],
-                    'division_first' => $validated['division_first'],
-                    'division_second' => $validated['division_second'],
-                    'division_first_id' => $divisionFirstId,
-                    'division_second_id' => $divisionSecondId,
-                    'portfolio_path' => $portfolioPath,
-                    'cv_path' => $portfolioPath,
-                    'motivation' => $validated['motivation'],
-                    'notes' => $validated['motivation'],
-                    'status' => 'pending',
-                ]);
-
-                return $user;
-            });
-        } catch (Throwable $exception) {
-            if ($portfolioPath !== null) {
-                Storage::disk('public')->delete($portfolioPath);
-            }
-
-            throw $exception;
-        }
+            return $user;
+        });
 
         Auth::logout();
         $request->session()->invalidate();

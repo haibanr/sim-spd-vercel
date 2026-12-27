@@ -59,12 +59,7 @@
                         <td class="px-4 py-4"><span class="meta-label border border-slate-300 px-2 py-1 text-[9px] text-slate-800">{{ $registration->status }}</span></td>
                         <td class="meta-label px-4 py-4 text-[9px] text-slate-600">{{ $registration->created_at?->format('d M Y') }}</td>
                         <td class="px-4 py-4 text-right">
-                            <div class="flex justify-end gap-3">
-                                @if ($registration->cv_path || $registration->portfolio_path)
-                                    <a href="{{ route('admin.applicants.cv', $registration) }}" class="meta-label text-[9px] font-semibold text-blue-800 hover:text-blue-950">CV</a>
-                                @endif
-                                <a href="{{ route('admin.applicants.show', $registration) }}" class="meta-label text-[9px] font-semibold text-slate-950 underline underline-offset-4">Detail</a>
-                            </div>
+                            <a href="{{ route('admin.applicants.show', $registration) }}" class="meta-label text-[9px] font-semibold text-slate-950 underline underline-offset-4">Detail</a>
                         </td>
                     </tr>
                 @empty

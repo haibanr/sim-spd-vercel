@@ -1,0 +1,40 @@
+load("//anybuild:serve.bzl", "serve")
+load("//anybuild:services.bzl", "mysql")
+load("//anybuild/tools:laravel.bzl", "laravel_build", "laravel_config")
+
+config = laravel_config(
+    schema = 1,
+    composer_enable = True,
+    composer_build_script = "post-update-cmd",
+    php_framework = "laravel",
+    php_version = "8.3.29",
+    node_package_manager = "npm",
+    node_build_command = "npm run build",
+    node_version = "24",
+    services = [mysql()],
+)
+
+build = laravel_build(config)
+
+serve(
+    config,
+    build,
+    name = "sim-spd",
+    cwd = build.app.serve_path,
+    extra_env = {
+        "APP_ENV": "production",
+        "APP_DEBUG": "false",
+        "APP_URL": "https://sim-spd-muhammadfathanhaibanrafif.wasmer.app",
+        "LOG_CHANNEL": "stderr",
+        "LOG_LEVEL": "warning",
+        "TRUSTED_PROXIES": "REMOTE_ADDR",
+    },
+    commands = {
+        "start": "php -S 0.0.0.0:{} -t public wasmer-router.php".format(config.port),
+        "after_deploy": "php artisan migrate --force",
+    },
+    volumes = [
+        volume("spd-registrations", "/app/storage/app/public/registrations"),
+        volume("spd-compiled-views", "/app/storage/framework/views"),
+    ],
+)

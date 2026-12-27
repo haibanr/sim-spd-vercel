@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Division;
 use App\Models\Registration;
 use App\Models\User;
+use App\Providers\AppServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
@@ -32,7 +33,22 @@ class PublicPortalTest extends TestCase
             ->assertOk()
             ->assertSee('Formulir anggota baru')
             ->assertSee('name="password"', false)
+            ->assertDontSee('name="portfolio"', false)
+            ->assertDontSee('enctype="multipart/form-data"', false)
             ->assertSee('value="KOMANDO"', false);
+    }
+
+    public function test_production_public_urls_use_the_configured_application_url(): void
+    {
+        $this->app['env'] = 'production';
+        config(['app.url' => 'https://sim-spd.example']);
+
+        (new AppServiceProvider($this->app))->boot();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('https://sim-spd.example/struktur', false)
+            ->assertDontSee('http://:/');
     }
 
     public function test_structure_shows_asset_backed_divisions_without_board_or_period_controls(): void
@@ -105,8 +121,9 @@ class PublicPortalTest extends TestCase
         $this->assertSame('nadia@stis.ac.id', $registration->email);
         $this->assertSame('pending', $registration->status);
         $this->assertNotNull($registration->user_id);
-        $this->assertNotNull($registration->portfolio_path);
-        Storage::disk('public')->assertExists($registration->portfolio_path);
+        $this->assertNull($registration->portfolio_path);
+        $this->assertNull($registration->cv_path);
+        $this->assertSame([], Storage::disk('public')->allFiles('registrations'));
 
         $user = User::query()->where('email', 'nadia@stis.ac.id')->firstOrFail();
         $this->assertSame($user->id, $registration->user_id);

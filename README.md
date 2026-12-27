@@ -1,140 +1,74 @@
 # Portal Publik dan Rekrutmen SPD
 
-Website **Sistem Informasi Organisasi SPD (Satuan Penegak Disiplin)** Politeknik Statistika STIS. Portal menyediakan informasi organisasi untuk publik, formulir rekrutmen calon anggota, dashboard pemantauan seleksi, serta sarana administrasi bagi pengurus.
+Website **Sistem Informasi Organisasi SPD (Satya Dharma Siswa / Penegak Disiplin)**. Portal berisi informasi organisasi, program kerja, berita, pendaftaran anggota, dashboard pendaftar, dan administrasi seleksi.
 
 ## Teknologi
 
-- Laravel 13 dan PHP 8.3+
-- Blade, Tailwind CSS 4, Alpine.js, dan Vite
-- Laravel Breeze untuk login dan logout
-- Eloquent ORM; SQLite dapat dipakai untuk pengembangan lokal
+- Laravel 13, PHP 8.3, Blade
+- Tailwind CSS 4, Alpine.js, dan Vite
+- Laravel Breeze untuk autentikasi
+- MySQL untuk production; SQLite dapat digunakan untuk pengembangan lokal
 
-## Peran pengguna
+## Fitur dan halaman
 
-| Peran | Akses utama |
-| --- | --- |
-| Pengunjung | Beranda, profil/divisi, proker/berita, formulir pendaftaran, dan login |
-| `applicant` | Dashboard calon anggota, status pendaftaran, pengumuman yang relevan, dan file pendaftarannya |
-| `member` | Dashboard anggota; akses pengumuman anggota yang diterima |
-| `admin` | Dashboard admin, data dan keputusan seleksi, file pendaftar, serta CRUD pengumuman |
-
-Rute dashboard dilindungi autentikasi dan middleware role. Akun `admin` hanya dapat masuk ke area admin, sedangkan `applicant` dan `member` diarahkan ke dashboard calon anggota.
-
-## Peta halaman
-
-| Halaman | URL | Keterangan |
+| Halaman | URL | Akses |
 | --- | --- | --- |
-| Beranda | `/` | Pengenalan SPD, proker pilihan, berita, dan pengumuman publik |
-| Profil dan divisi | `/struktur` | Profil organisasi dan divisi yang aset fotonya tersedia |
-| Daftar proker | `/proker` | Pencarian, filter status, dan daftar program |
-| Detail proker | `/proker/{slug}` | Informasi salah satu program |
-| Pendaftaran | `/daftar` | Formulir calon anggota |
-| Login | `/login` | Login akun SPD |
-| Dashboard calon anggota | `/applicant/dashboard` | Status seleksi, data pendaftaran, CV, dan pengumuman |
-| Dashboard admin | `/admin/dashboard` | Metrik dan pendaftar terbaru |
-| Daftar pendaftar | `/admin/applicants` | Pencarian, filter status, dan pagination |
-| Detail pendaftar | `/admin/applicants/{id}` | Data form, motivasi, CV, dan keputusan seleksi |
-| Pengumuman admin | `/admin/announcements` | Buat, edit, terbitkan, sembunyikan, dan hapus pengumuman |
+| Beranda, struktur, proker | `/`, `/struktur`, `/proker` | Publik |
+| Detail proker | `/proker/{slug}` | Publik |
+| Pendaftaran | `/daftar` | Publik |
+| Login | `/login` | Publik |
+| Dashboard pendaftar/anggota | `/applicant/dashboard` | `applicant`, `member` |
+| Dashboard dan daftar pendaftar | `/admin/dashboard`, `/admin/applicants` | `admin` |
+| Pengumuman | `/admin/announcements` | `admin` |
 
-## Alur website secara bertahap
+Form pendaftaran menyimpan identitas, email akun `@stis.ac.id`, pilihan divisi, dan motivasi. Pendaftaran tidak menerima CV atau unggahan file. Dashboard admin mengelola status seleksi dan pengumuman.
 
-### 1. Pengunjung mengenal SPD
+## Menjalankan lokal
 
-Pengunjung membuka beranda untuk melihat pengenalan organisasi, kegiatan, berita, dan pengumuman yang sudah dipublikasikan untuk umum. Navbar menghubungkan pengunjung ke profil/divisi, proker/berita, pendaftaran, dan login.
+Perlu PHP 8.3+, Composer, Node.js/npm, dan database lokal.
 
-#### Profil dan divisi
+```powershell
+composer install
+Copy-Item .env.example .env
+php artisan key:generate
+npm install
+npm run build
+php artisan migrate --seed
+php artisan serve
+```
 
-Halaman `/struktur` menjelaskan SPD sebagai UKK Politeknik Statistika STIS dan menampilkan divisi tanpa filter periode atau bagian BPH. Kartu divisi berisi foto, nama, dan ringkasan tugas. Saat ini ada enam divisi:
+Sesuaikan koneksi database dan, bila membuat admin melalui seeder, isi `SPD_ADMIN_EMAIL` serta `SPD_ADMIN_PASSWORD` di `.env` lokal. Jangan commit `.env`.
 
-- **DIKPER** — Pendidikan, Pelatihan, dan Personalia.
-- **AOPP** — Absensi, Operasi, Pengamanan, dan Pelaporan.
-- **PROK** — Keprotokolan.
-- **AKLH** — Administrasi, Keuangan, Logistik, dan Hubungan Masyarakat.
-- **DKE** — Dewan Kode Etik.
-- **KOMANDO** — koordinasi tugas lapangan dan pelaksanaan arahan organisasi.
+## Deploy ke Vercel
 
-Konten divisi dan proker mengambil foto dari `storage/app/public/images`. Kartu yang aset fotonya tidak tersedia tidak ditampilkan. Informasi proker/berita saat ini berupa data contoh di `PublicPortalController`; pengumuman dikelola melalui database.
+Konfigurasi menggunakan `vercel.json`, entrypoint `api/index.php`, dan community runtime `vercel-php@0.7.4` (PHP 8.3). Runtime PHP ini bukan runtime resmi atau dukungan Vercel; dokumentasi runtime menyarankan container untuk proyek PHP baru. Verifikasi deployment pada akun Vercel sebelum mengandalkannya di production.
 
-![Halaman profil dan divisi SPD](docs/screenshots/02-profile-divisions.jpeg)
+1. Hubungkan repository ke Vercel dan pilih folder project ini sebagai root.
+2. Tambahkan environment variables melalui Vercel Project Settings. Jangan menaruh secret di `vercel.json`:
+   - `APP_KEY` — buat sekali dengan `php artisan key:generate --show`, lalu simpan langsung sebagai secret di Vercel.
+   - `APP_URL` — URL deployment Vercel yang aktif.
+   - `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD`.
+3. Gunakan database MySQL yang sudah ada jika host-nya dapat diakses dari Vercel; konfigurasi ini tidak membuat database baru. MySQL yang hanya dapat diakses dari jaringan Wasmer tidak otomatis dapat diakses Vercel.
+4. Jalankan migrasi satu kali setelah environment database tersedia, bukan pada setiap request:
 
-#### Proker dan berita
+   ```powershell
+   php artisan migrate --force
+   ```
 
-Pada `/proker`, pengunjung dapat mencari berdasarkan nama, kategori, atau kegiatan serta menyaring status **Akan Datang**, **Berjalan**, atau **Selesai**. Memilih kartu membuka `/proker/{slug}` untuk membaca detail program. Beranda hanya menampilkan beberapa proker dan berita/dokumentasi dengan aset yang tersedia.
+   Jalankan perintah dari mesin yang dapat mengakses database tersebut. Jika perlu membuat admin awal, isi `SPD_ADMIN_EMAIL` dan `SPD_ADMIN_PASSWORD` di environment lokal untuk seeder, lalu jalankan `php artisan db:seed --force` sekali. Jangan gunakan akun uji pada database production.
 
-![Daftar proker dan filter](docs/screenshots/03-proker-list.jpeg)
+Build Vercel menjalankan `npm run build` untuk menghasilkan asset Vite. Filesystem function Vercel read-only selain `/tmp`; konfigurasi mengarahkan compiled views dan cache bootstrap ke `/tmp`, sementara session dan cache aplikasi memakai database. Foto portal dipaketkan sebagai static assets dari `storage/app/public/images`. Fitur upload dan unduh CV dihapus agar pendaftaran tidak bergantung pada penyimpanan file yang persisten. `.vercelignore` mengecualikan `.env`, dependency lokal, data pendaftar, dan konfigurasi Wasmer lama.
 
-![Detail salah satu proker](docs/screenshots/04-proker-detail.jpeg)
+## Kode penting
 
-### 2. Calon anggota mengirim pendaftaran
-
-Pengunjung membuka `/daftar`, membaca alur dan persyaratan, lalu mengirim form yang berisi nama, NIM/ID, email, password dan konfirmasi, dua pilihan divisi, motivasi, serta CV/portofolio opsional.
-
-Sebelum data disimpan, validasi memastikan:
-
-- Email valid dan berakhiran `@stis.ac.id`; email dinormalisasi ke huruf kecil.
-- Email akun dan NIM/ID belum pernah digunakan untuk pendaftaran.
-- Password minimal 8 karakter dan konfirmasinya cocok.
-- Dua pilihan divisi valid dan tidak boleh sama.
-- File opsional berupa PDF, DOC, atau DOCX, dengan ukuran maksimum 10 MB.
-- Motivasi berisi 20–2.000 karakter.
-
-Jika lolos validasi, sistem membuat akun ber-role `applicant` dan record pendaftaran ber-status `pending` dalam satu transaksi database. Password disimpan sebagai hash. File yang diunggah disimpan di `storage/app/public/registrations`. Jika penyimpanan database gagal setelah file diunggah, file tersebut dihapus agar tidak tertinggal.
-
-Pendaftaran **tidak langsung membuat sesi login**. Setelah berhasil, calon anggota diarahkan ke `/login`, dengan email terisi dan pesan bahwa pendaftaran berhasil.
-
-### 3. Pengguna login
-
-Login menggunakan email `@stis.ac.id` dan password yang dibuat saat mendaftar. Form menyediakan opsi **Ingat saya**. Percobaan login dibatasi oleh rate limiter: maksimal lima kegagalan sebelum permintaan berikutnya ditahan sementara.
-
-Setelah autentikasi berhasil, sesi diregenerasi dan pengguna diarahkan menurut role:
-
-1. `admin` menuju `/admin/dashboard`.
-2. `applicant` dan `member` menuju `/applicant/dashboard`.
-3. Role lain diarahkan kembali ke beranda publik.
-
-Logout dilakukan dengan mengirim form `POST /logout`; sesi diakhiri dan token CSRF diperbarui.
-
-### 4. Calon anggota memantau seleksi
-
-Dashboard `/applicant/dashboard` hanya memuat pendaftaran milik pengguna yang sedang login. Halaman ini menunjukkan status, catatan tahapan dari admin, ringkasan data yang dikirim, pilihan divisi, motivasi, dan tautan CV/portofolio jika ada.
-
-Status yang dapat dilihat:
-
-| Status | Makna di dashboard |
+| Area | Lokasi |
 | --- | --- |
-| `pending` | Pendaftaran diterima dan menunggu pemeriksaan |
-| `review` | Berkas sedang diverifikasi |
-| `interview` | Calon anggota berada pada tahap wawancara/seleksi |
-| `accepted` | Calon anggota diterima sebagai anggota |
-| `rejected` | Calon anggota belum diterima; catatan admin dapat menjelaskan hasil |
+| Route | `routes/web.php` |
+| Portal publik dan pendaftaran | `app/Http/Controllers/PublicPortalController.php` |
+| Dashboard pendaftar | `app/Http/Controllers/ApplicantDashboardController.php` |
+| Dashboard dan seleksi admin | `app/Http/Controllers/AdminDashboardController.php` |
+| Validasi pendaftaran | `app/Http/Requests/StoreRegistrationRequest.php` |
+| Entrypoint Vercel | `api/index.php` |
+| Konfigurasi deployment | `vercel.json`, `.vercelignore` |
 
-Stepper menampilkan **Pendaftaran masuk → Verifikasi berkas → Wawancara/seleksi → Pengumuman akhir**. Perubahan status dan catatan yang ditulis admin akan terlihat setelah calon anggota membuka atau memuat ulang dashboard.
-
-Pengumuman yang tampil mengikuti audiens: `all` dan `applicants` tersedia bagi calon anggota; `accepted_only` baru tersedia ketika pendaftaran diterima atau akun ber-role `member`. Hanya pengumuman yang dipublikasikan dan tanggal terbitnya sudah tiba yang ditampilkan.
-
-### 5. Admin meninjau pendaftar
-
-Admin membuka dashboard untuk melihat jumlah seluruh pendaftar, pendaftar yang menunggu review (`pending` dan `review`), yang diterima, yang ditolak, jumlah pengumuman aktif, serta pendaftar terbaru.
-
-1. Dari `/admin/applicants`, admin mencari berdasarkan nama, NIM/ID, atau email, lalu memfilter status. Hasil ditampilkan bertahap melalui pagination.
-2. Admin membuka nama atau detail pendaftar untuk memeriksa email, pilihan divisi, motivasi, status akun, dan file CV/portofolio.
-3. Admin memilih status terbaru dan menulis catatan tahapan yang akan terlihat oleh calon anggota.
-4. Saat disimpan, sistem mencatat admin peninjau dan waktu peninjauan. Perubahan pendaftaran dilakukan dalam transaksi.
-5. Status `accepted` mengubah role akun menjadi `member`. Status lainnya mengembalikan role menjadi `applicant` (kecuali akun admin).
-
-Tautan unduhan CV pada dashboard calon anggota hanya mengambil file untuk pemilik akun tersebut. Area admin dilindungi role `admin`.
-
-### 6. Admin mengelola pengumuman
-
-Di `/admin/announcements`, admin dapat membuat, mengubah, memublikasikan/menyembunyikan, dan menghapus pengumuman. Setiap pengumuman berisi judul, isi, target audiens, dan tanggal terbit. Slug dibuat dari judul dan dibuat unik oleh aplikasi.
-
-| Audiens | Lokasi yang menampilkan |
-| --- | --- |
-| `all` | Beranda publik dan dashboard calon anggota/anggota |
-| `applicants` | Dashboard calon anggota |
-| `accepted_only` | Dashboard pendaftar yang diterima atau anggota |
-
-Pengumuman yang disembunyikan atau memiliki tanggal terbit di masa depan tidak ditampilkan. Pengumuman `all` yang sudah aktif juga menjadi highlight di beranda.
-
-![Halaman pengelolaan pengumuman admin](docs/screenshots/11-admin-announcements.jpeg)
-
+Jalankan tes dengan `php artisan test`.

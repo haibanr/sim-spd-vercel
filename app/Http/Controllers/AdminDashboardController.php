@@ -9,8 +9,6 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminDashboardController extends Controller
 {
@@ -101,14 +99,5 @@ class AdminDashboardController extends Controller
 
         return to_route('admin.applicants.show', $registration)
             ->with('success', 'Status pendaftaran berhasil diperbarui.');
-    }
-
-    public function downloadCv(Registration $registration): StreamedResponse
-    {
-        $path = $registration->cv_path ?? $registration->portfolio_path;
-
-        abort_if($path === null || ! Storage::disk('public')->exists($path), 404);
-
-        return Storage::disk('public')->download($path);
     }
 }

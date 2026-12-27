@@ -41,7 +41,6 @@ class StoreRegistrationRequest extends FormRequest
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'division_first' => ['required', 'string', Rule::in($divisions), Rule::exists('divisions', 'name')],
             'division_second' => ['required', 'string', 'different:division_first', Rule::in($divisions), Rule::exists('divisions', 'name')],
-            'portfolio' => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:10240'],
             'motivation' => ['required', 'string', 'min:20', 'max:2000'],
         ];
     }

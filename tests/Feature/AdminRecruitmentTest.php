@@ -6,8 +6,6 @@ use App\Models\Announcement;
 use App\Models\Registration;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AdminRecruitmentTest extends TestCase
@@ -83,23 +81,13 @@ class AdminRecruitmentTest extends TestCase
         $this->assertSame('applicant', $applicant->fresh()->role);
     }
 
-    public function test_admin_can_open_applicant_details_and_download_the_uploaded_cv(): void
+    public function test_admin_can_open_applicant_details_without_cv_controls(): void
     {
-        Storage::fake('public');
-
         $admin = User::factory()->create(['role' => 'admin']);
         $applicant = User::factory()->create(['role' => 'applicant']);
         $registration = $this->createRegistration($applicant);
-        $cvPath = UploadedFile::fake()
-            ->create('portfolio.pdf', 100, 'application/pdf')
-            ->store('registrations', 'public');
-        $registration->update([
-            'cv_path' => $cvPath,
-            'portfolio_path' => $cvPath,
-        ]);
 
         $detailUrl = route('admin.applicants.show', $registration);
-        $cvUrl = route('admin.applicants.cv', $registration);
 
         $this->actingAs($admin)
             ->get(route('admin.applicants.index'))
@@ -110,10 +98,13 @@ class AdminRecruitmentTest extends TestCase
             ->assertOk()
             ->assertSee('Motivasi pendaftaran')
             ->assertSee('Saya ingin berkontribusi dan belajar bersama.')
-            ->assertSee('Unduh file terlampir')
-            ->assertSee($cvUrl, false);
+            ->assertDontSee('CV / portofolio')
+            ->assertDontSee('Unduh file terlampir');
 
-        $this->get($cvUrl)->assertOk()->assertDownload();
+        $this->get("/admin/applicants/{$registration->id}/cv")->assertNotFound();
+        $this->actingAs($applicant)
+            ->get('/applicant/registration/cv')
+            ->assertNotFound();
     }
 
     public function test_applicant_dashboard_only_shows_announcements_for_its_audience(): void

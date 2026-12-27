@@ -17,8 +17,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'division_second',
     'division_first_id',
     'division_second_id',
-    'portfolio_path',
-    'cv_path',
     'motivation',
     'notes',
     'status',

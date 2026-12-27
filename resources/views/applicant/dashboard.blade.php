@@ -97,9 +97,6 @@
                         <dd class="mt-2 whitespace-pre-line text-sm leading-6 text-slate-700">{{ $registration->notes ?? $registration->motivation }}</dd>
                     </div>
                 </dl>
-                @if ($registration->cv_path || $registration->portfolio_path)
-                    <a href="{{ route('applicant.registration.cv') }}" class="meta-label mt-4 inline-flex border border-blue-800 px-4 py-3 text-[10px] font-semibold text-blue-900 hover:bg-blue-50">Lihat / unduh CV</a>
-                @endif
             @else
                 <p class="mt-5 border border-slate-300 bg-white p-5 text-sm leading-6 text-slate-600">Belum ada data pendaftaran yang terhubung ke akun ini.</p>
             @endif

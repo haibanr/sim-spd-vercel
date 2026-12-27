@@ -18,7 +18,6 @@ Route::middleware(['auth', 'role:applicant,member'])
     ->name('applicant.')
     ->group(function (): void {
         Route::get('/dashboard', [ApplicantDashboardController::class, 'index'])->name('dashboard');
-        Route::get('/registration/cv', [ApplicantDashboardController::class, 'downloadCv'])->name('registration.cv');
     });
 
 Route::middleware(['auth', 'role:admin'])
@@ -29,7 +28,6 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/applicants', [AdminDashboardController::class, 'applicants'])->name('applicants.index');
         Route::get('/applicants/{registration}', [AdminDashboardController::class, 'showApplicant'])->name('applicants.show');
         Route::patch('/applicants/{registration}', [AdminDashboardController::class, 'updateApplicant'])->name('applicants.update');
-        Route::get('/applicants/{registration}/cv', [AdminDashboardController::class, 'downloadCv'])->name('applicants.cv');
 
         Route::get('/announcements', [AdminAnnouncementController::class, 'index'])->name('announcements.index');
         Route::get('/announcements/create', [AdminAnnouncementController::class, 'create'])->name('announcements.create');

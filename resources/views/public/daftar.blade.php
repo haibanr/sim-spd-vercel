@@ -62,7 +62,7 @@
                 </div>
             @endif
 
-            <form action="{{ route('public.registration.store') }}" method="POST" enctype="multipart/form-data" class="mt-7 space-y-5">
+            <form action="{{ route('public.registration.store') }}" method="POST" class="mt-7 space-y-5">
                 @csrf
                 <div class="grid gap-5 sm:grid-cols-2">
                     <div class="sm:col-span-2">
@@ -109,12 +109,6 @@
                             @endforeach
                         </select>
                         @error('division_second') <p class="mt-1 text-sm font-medium text-red-700">{{ $message }}</p> @enderror
-                    </div>
-                    <div class="sm:col-span-2">
-                        <label for="portfolio" class="meta-label mb-2 block text-[10px] font-semibold text-slate-700">Portofolio / CV <span class="font-sans font-normal normal-case tracking-normal text-slate-600">(opsional)</span></label>
-                        <input id="portfolio" name="portfolio" type="file" accept=".pdf,.doc,.docx" class="block min-h-12 w-full rounded-sm border border-slate-300 bg-white text-sm text-slate-700 file:mr-4 file:h-12 file:border-0 file:bg-slate-100 file:px-4 file:font-semibold file:text-slate-800 hover:file:bg-slate-200">
-                        <p class="mt-2 text-xs text-slate-500">Format PDF, DOC, atau DOCX · maksimal 10 MB.</p>
-                        @error('portfolio') <p class="mt-1 text-sm font-medium text-red-700">{{ $message }}</p> @enderror
                     </div>
                     <div class="sm:col-span-2">
                         <label for="motivation" class="meta-label mb-2 block text-[10px] font-semibold text-slate-700">Pesan & motivasi</label>
