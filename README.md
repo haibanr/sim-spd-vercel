@@ -57,7 +57,7 @@ Konfigurasi menggunakan `vercel.json`, entrypoint `api/index.php`, dan community
 
    Jalankan perintah dari mesin yang dapat mengakses database tersebut. Jika perlu membuat admin awal, isi `SPD_ADMIN_EMAIL` dan `SPD_ADMIN_PASSWORD` di environment lokal untuk seeder, lalu jalankan `php artisan db:seed --force` sekali. Jangan gunakan akun uji pada database production.
 
-Build Vercel menjalankan `npm run build`, dengan output directory `public` untuk asset Vite. Filesystem function Vercel read-only selain `/tmp`; konfigurasi mengarahkan compiled views dan cache bootstrap ke `/tmp`, sementara session dan cache aplikasi memakai database. Foto portal dipaketkan sebagai static assets dari `storage/app/public/images`. Fitur upload dan unduh CV dihapus agar pendaftaran tidak bergantung pada penyimpanan file yang persisten. `.vercelignore` mengecualikan `.env`, dependency lokal, data pendaftar, dan konfigurasi Wasmer lama.
+Build Vercel menjalankan `npm run build` dan menyalin foto publik ke `public/storage/images`; output directory `public` berisi asset Vite dan foto. Konfigurasi memakai `functions` agar perintah build berjalan dan bukan legacy `builds` yang mengabaikan Build Settings. Filesystem function Vercel read-only selain `/tmp`; compiled views dan cache bootstrap diarahkan ke `/tmp`, sedangkan session dan cache aplikasi memakai database. Fitur upload dan unduh CV dihapus agar pendaftaran tidak bergantung pada penyimpanan file persisten. `.vercelignore` mengecualikan `.env`, dependency lokal, data pendaftar, dan konfigurasi Wasmer lama.
 
 ## Dokumentasi screenshot dan privasi
 
